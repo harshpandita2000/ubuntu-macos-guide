@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make Ubuntu look like macOS</title>
+  <meta name="description" content="A beginner-friendly guide to giving Ubuntu 24.04 LTS a macOS-style desktop with WhiteSur themes, icons, a dock, and optional extras.">
+  <meta name="color-scheme" content="light dark">
+  <style>
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --link: #0066cc;
+  --link-hover: #004499;
+  --accent: #0071e3;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.12);
+  --code-bg: #f2f2f7;
+  --code-border: rgba(0, 0, 0, 0.06);
+  --inline-code: #b0245e;
+  --inline-bg: rgba(0, 0, 0, 0.05);
+  --quote-bg: rgba(0, 113, 227, 0.06);
+  --quote-border: #0071e3;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --topbar: rgba(245, 245, 247, 0.78);
+  --toc-active: #0071e3;
+  --danger: #d70015;
+  --ok: #248a3d;
+  --radius: 16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --text: #f5f5f7;
+    --muted: #a1a1a6;
+    --link: #2997ff;
+    --link-hover: #6bb3ff;
+    --accent: #0a84ff;
+    --border: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --code-bg: #2c2c2e;
+    --code-border: rgba(255, 255, 255, 0.08);
+    --inline-code: #ff7ab8;
+    --inline-bg: rgba(255, 255, 255, 0.08);
+    --quote-bg: rgba(10, 132, 255, 0.12);
+    --quote-border: #0a84ff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+    --topbar: rgba(0, 0, 0, 0.72);
+    --toc-active: #2997ff;
+    --danger: #ff6961;
+    --ok: #30d158;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--accent);
+  color: #fff;
+  padding: 8px 16px;
+  z-index: 100;
+}
+.skip:focus { left: 12px; top: 12px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: var(--topbar);
+  border-bottom: 1px solid var(--border);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.topbar-brand:hover { text-decoration: none; color: var(--text); }
+.traffic {
+  display: flex;
+  gap: 6px;
+}
+.traffic i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: block;
+}
+.traffic .c1 { background: #ff5f57; }
+.traffic .c2 { background: #febc2e; }
+.traffic .c3 { background: #28c840; }
+.topbar-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 40px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+  align-items: start;
+}
+.toc-wrap {
+  position: sticky;
+  top: 68px;
+  max-height: calc(100vh - 88px);
+  overflow: auto;
+  padding-right: 8px;
+}
+.toc-wrap::-webkit-scrollbar { width: 8px; }
+.toc-wrap::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+}
+.toc-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.toc li { margin: 0; }
+.toc > li > a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-left: 2px solid transparent;
+  margin-left: -2px;
+}
+.toc > li > a:hover { color: var(--text); background: var(--inline-bg); text-decoration: none; }
+.toc > li > a.active {
+  color: var(--toc-active);
+  border-left-color: var(--toc-active);
+  background: var(--quote-bg);
+  font-weight: 600;
+}
+.toc .sub {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0 0 0 14px;
+}
+.toc .sub a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 3px 8px;
+  font-size: 12.5px;
+  border-radius: 6px;
+}
+.toc .sub a:hover { color: var(--text); text-decoration: none; }
+.toc-mobile { display: none; }
+article { min-width: 0; }
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 40px 40px 32px;
+  margin-bottom: 32px;
+}
+.hero-kicker {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+.hero h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+.hero .lead { font-size: 18px; color: var(--text); margin: 0 0 12px; }
+.hero .follow { color: var(--muted); margin: 0; }
+.content h2 {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  margin: 2.4em 0 0.7em;
+  padding-top: 8px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.content h2:first-child { margin-top: 0; }
+.content h3 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  margin: 1.8em 0 0.6em;
+  font-weight: 650;
+}
+.content p, .content li { color: var(--text); }
+.content p { margin: 0 0 1em; }
+.content ul, .content ol { margin: 0 0 1.1em; padding-left: 1.3em; }
+.content li { margin: 0.3em 0; }
+.content li > ul, .content li > ol { margin: 0.3em 0 0.5em; }
+.content hr {
+  border: 0;
+  height: 1px;
+  background: var(--border-strong);
+  margin: 2.4em 0;
+}
+.content blockquote {
+  margin: 0 0 1.4em;
+  padding: 14px 16px 14px 18px;
+  background: var(--quote-bg);
+  border-left: 3px solid var(--quote-border);
+  border-radius: 0 12px 12px 0;
+}
+.content blockquote p { margin: 0; }
+.content code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--inline-bg);
+  color: var(--inline-code);
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+}
+.content pre {
+  position: relative;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 12px;
+  padding: 16px 16px 16px 16px;
+  overflow-x: auto;
+  margin: 0 0 1.3em;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.content pre code {
+  background: none;
+  color: var(--text);
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  display: block;
+  white-space: pre;
+  tab-size: 2;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.content pre:hover .copy-btn,
+.content pre:focus-within .copy-btn,
+.copy-btn:focus { opacity: 1; }
+.copy-btn:hover { color: var(--text); }
+.copy-btn.copied { color: var(--ok); opacity: 1; }
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 0 1.4em;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin: 0;
+}
+.content th, .content td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.content th {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--code-bg);
+  font-weight: 650;
+}
+.content tr:last-child td { border-bottom: 0; }
+.content tbody tr:hover td { background: var(--quote-bg); }
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0 0 1.6em;
+}
+.gallery figure, .shot {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.gallery a, .shot a { display: block; line-height: 0; }
+.gallery img, .shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.gallery figcaption, .shot figcaption {
+  padding: 10px 12px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.shot { margin: 0 0 1.4em; max-width: 720px; }
+.optional {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--quote-bg);
+  border-radius: 999px;
+  padding: 2px 8px;
+  vertical-align: middle;
+}
+footer.page-foot {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.86);
+  z-index: 80;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  cursor: zoom-out;
+}
+#lightbox.open { display: flex; }
+#lightbox img {
+  max-width: min(96vw, 1400px);
+  max-height: 90vh;
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+}
+#lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 16px 16px 64px;
+    gap: 16px;
+  }
+  .toc-wrap { display: none; }
+  .toc-mobile {
+    display: block;
+    position: sticky;
+    top: 52px;
+    z-index: 20;
+    background: var(--topbar);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .toc-mobile summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 14px;
+    font-weight: 650;
+    font-size: 14px;
+  }
+  .toc-mobile summary::-webkit-details-marker { display: none; }
+  .toc-mobile .toc { padding: 0 10px 12px; max-height: 50vh; overflow: auto; }
+  .hero { padding: 28px 20px; border-radius: 18px; }
+  .gallery { grid-template-columns: 1fr; }
+  .topbar { padding: 0 16px; }
+  .topbar-meta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .copy-btn { transition: none; }
+}
+
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="topbar-brand" href="#top">
+      <span class="traffic" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></span>
+      <span>Ubuntu as macOS</span>
+    </a>
+    <span class="topbar-meta">Ubuntu 24.04 LTS · GNOME 46</span>
+  </header>
+  <div class="layout" id="top">
+    <aside class="toc-wrap">
+      <p class="toc-label">On this page</p>
+<nav aria-label="Table of contents"><ul class="toc">
+<li>
+<a href="#screenshots-wallpapers">Screenshots / Wallpapers</a>
+</li>
+<li>
+<a href="#what-youll-get">What you&#x27;ll get</a>
+</li>
+<li>
+<a href="#prerequisites">Prerequisites</a>
+<ul class="sub">
+<li><a href="#1-take-a-backup-or-a-timeshift-snapshot">1. Take a backup or a Timeshift snapshot</a></li>
+<li><a href="#2-update-ubuntu-and-install-build-tools">2. Update Ubuntu and install build tools</a></li>
+<li><a href="#3-know-your-way-around-a-few-terms">3. Know your way around a few terms</a></li>
+</ul>
+</li>
+<li>
+<a href="#tools-to-download">Tools to download</a>
+</li>
+<li>
+<a href="#step-1-install-gnome-tweaks-and-extension-manager">Step 1. Install GNOME Tweaks and Extension Manager</a>
+</li>
+<li>
+<a href="#step-2-install-the-whitesur-gtk-and-shell-theme">Step 2. Install the WhiteSur GTK and shell theme</a>
+<ul class="sub">
+<li><a href="#apply-the-gtk-theme">Apply the GTK theme</a></li>
+</ul>
+</li>
+<li>
+<a href="#step-3-theme-libadwaita-gtk-4-apps">Step 3. Theme libadwaita (GTK 4) apps</a>
+</li>
+<li>
+<a href="#step-4-install-whitesur-icons">Step 4. Install WhiteSur icons</a>
+</li>
+<li>
+<a href="#step-5-install-macos-style-cursors-optional">Step 5. Install macOS-style cursors Optional</a>
+</li>
+<li>
+<a href="#step-6-theme-the-login-screen-optional">Step 6. Theme the login screen Optional</a>
+</li>
+<li>
+<a href="#step-7-install-and-configure-extensions">Step 7. Install and configure extensions</a>
+<ul class="sub">
+<li><a href="#apply-the-shell-theme">Apply the shell theme</a></li>
+<li><a href="#configure-dash-to-dock-macos-like">Configure Dash to Dock (macOS-like)</a></li>
+</ul>
+</li>
+<li>
+<a href="#step-8-blur-my-shell-and-burn-my-windows-tips">Step 8. Blur my Shell and Burn My Windows tips</a>
+</li>
+<li>
+<a href="#step-9-move-window-buttons-to-the-left-optional">Step 9. Move window buttons to the left Optional</a>
+</li>
+<li>
+<a href="#step-10-install-a-macos-like-font-optional">Step 10. Install a macOS-like font Optional</a>
+<ul class="sub">
+<li><a href="#inter-recommended-free">Inter (recommended, free)</a></li>
+<li><a href="#sf-pro-apple-licensed-not-installed-here">SF Pro (Apple-licensed, not installed here)</a></li>
+</ul>
+</li>
+<li>
+<a href="#step-11-install-ulauncher-as-a-spotlight-search-optional">Step 11. Install Ulauncher as a Spotlight search Optional</a>
+</li>
+<li>
+<a href="#step-12-theme-firefox-optional">Step 12. Theme Firefox Optional</a>
+</li>
+<li>
+<a href="#auto-light-and-dark-mode">Auto light and dark mode</a>
+<ul class="sub">
+<li><a href="#1-save-the-script-and-make-it-executable">1. Save the script and make it executable</a></li>
+<li><a href="#2-start-it-automatically-when-you-log-in">2. Start it automatically when you log in</a></li>
+</ul>
+</li>
+<li>
+<a href="#optional-desktop-widgets">Optional desktop widgets</a>
+</li>
+<li>
+<a href="#all-in-one-install-script">All-in-one install script</a>
+</li>
+<li>
+<a href="#how-to-revert-or-uninstall">How to revert or uninstall</a>
+<ul class="sub">
+<li><a href="#reset-appearance-settings">Reset appearance settings</a></li>
+<li><a href="#remove-the-whitesur-gtk-theme">Remove the WhiteSur GTK theme</a></li>
+<li><a href="#restore-the-original-login-screen">Restore the original login screen</a></li>
+<li><a href="#remove-the-firefox-theme-and-the-flatpak-hook">Remove the Firefox theme and the Flatpak hook</a></li>
+<li><a href="#remove-icons-and-cursors">Remove icons and cursors</a></li>
+<li><a href="#remove-the-switch-script-and-ulauncher">Remove the switch script and Ulauncher</a></li>
+</ul>
+</li>
+<li>
+<a href="#troubleshooting">Troubleshooting</a>
+</li>
+<li>
+<a href="#installer-flag-reference">Installer flag reference</a>
+<ul class="sub">
+<li><a href="#installsh-gtk-shell-and-cinnamon-themes">./install.sh (GTK, shell, and Cinnamon themes)</a></li>
+<li><a href="#tweakssh">./tweaks.sh</a></li>
+</ul>
+</li>
+<li>
+<a href="#what-to-do-next">What to do next</a>
+</li>
+</ul></nav>
+    </aside>
+    <main id="main">
+      <details class="toc-mobile">
+        <summary>On this page</summary>
+        <p class="toc-label">On this page</p>
+<nav aria-label="Table of contents"><ul class="toc">
+<li>
+<a href="#screenshots-wallpapers">Screenshots / Wallpapers</a>
+</li>
+<li>
+<a href="#what-youll-get">What you&#x27;ll get</a>
+</li>
+<li>
+<a href="#prerequisites">Prerequisites</a>
+<ul class="sub">
+<li><a href="#1-take-a-backup-or-a-timeshift-snapshot">1. Take a backup or a Timeshift snapshot</a></li>
+<li><a href="#2-update-ubuntu-and-install-build-tools">2. Update Ubuntu and install build tools</a></li>
+<li><a href="#3-know-your-way-around-a-few-terms">3. Know your way around a few terms</a></li>
+</ul>
+</li>
+<li>
+<a href="#tools-to-download">Tools to download</a>
+</li>
+<li>
+<a href="#step-1-install-gnome-tweaks-and-extension-manager">Step 1. Install GNOME Tweaks and Extension Manager</a>
+</li>
+<li>
+<a href="#step-2-install-the-whitesur-gtk-and-shell-theme">Step 2. Install the WhiteSur GTK and shell theme</a>
+<ul class="sub">
+<li><a href="#apply-the-gtk-theme">Apply the GTK theme</a></li>
+</ul>
+</li>
+<li>
+<a href="#step-3-theme-libadwaita-gtk-4-apps">Step 3. Theme libadwaita (GTK 4) apps</a>
+</li>
+<li>
+<a href="#step-4-install-whitesur-icons">Step 4. Install WhiteSur icons</a>
+</li>
+<li>
+<a href="#step-5-install-macos-style-cursors-optional">Step 5. Install macOS-style cursors Optional</a>
+</li>
+<li>
+<a href="#step-6-theme-the-login-screen-optional">Step 6. Theme the login screen Optional</a>
+</li>
+<li>
+<a href="#step-7-install-and-configure-extensions">Step 7. Install and configure extensions</a>
+<ul class="sub">
+<li><a href="#apply-the-shell-theme">Apply the shell theme</a></li>
+<li><a href="#configure-dash-to-dock-macos-like">Configure Dash to Dock (macOS-like)</a></li>
+</ul>
+</li>
+<li>
+<a href="#step-8-blur-my-shell-and-burn-my-windows-tips">Step 8. Blur my Shell and Burn My Windows tips</a>
+</li>
+<li>
+<a href="#step-9-move-window-buttons-to-the-left-optional">Step 9. Move window buttons to the left Optional</a>
+</li>
+<li>
+<a href="#step-10-install-a-macos-like-font-optional">Step 10. Install a macOS-like font Optional</a>
+<ul class="sub">
+<li><a href="#inter-recommended-free">Inter (recommended, free)</a></li>
+<li><a href="#sf-pro-apple-licensed-not-installed-here">SF Pro (Apple-licensed, not installed here)</a></li>
+</ul>
+</li>
+<li>
+<a href="#step-11-install-ulauncher-as-a-spotlight-search-optional">Step 11. Install Ulauncher as a Spotlight search Optional</a>
+</li>
+<li>
+<a href="#step-12-theme-firefox-optional">Step 12. Theme Firefox Optional</a>
+</li>
+<li>
+<a href="#auto-light-and-dark-mode">Auto light and dark mode</a>
+<ul class="sub">
+<li><a href="#1-save-the-script-and-make-it-executable">1. Save the script and make it executable</a></li>
+<li><a href="#2-start-it-automatically-when-you-log-in">2. Start it automatically when you log in</a></li>
+</ul>
+</li>
+<li>
+<a href="#optional-desktop-widgets">Optional desktop widgets</a>
+</li>
+<li>
+<a href="#all-in-one-install-script">All-in-one install script</a>
+</li>
+<li>
+<a href="#how-to-revert-or-uninstall">How to revert or uninstall</a>
+<ul class="sub">
+<li><a href="#reset-appearance-settings">Reset appearance settings</a></li>
+<li><a href="#remove-the-whitesur-gtk-theme">Remove the WhiteSur GTK theme</a></li>
+<li><a href="#restore-the-original-login-screen">Restore the original login screen</a></li>
+<li><a href="#remove-the-firefox-theme-and-the-flatpak-hook">Remove the Firefox theme and the Flatpak hook</a></li>
+<li><a href="#remove-icons-and-cursors">Remove icons and cursors</a></li>
+<li><a href="#remove-the-switch-script-and-ulauncher">Remove the switch script and Ulauncher</a></li>
+</ul>
+</li>
+<li>
+<a href="#troubleshooting">Troubleshooting</a>
+</li>
+<li>
+<a href="#installer-flag-reference">Installer flag reference</a>
+<ul class="sub">
+<li><a href="#installsh-gtk-shell-and-cinnamon-themes">./install.sh (GTK, shell, and Cinnamon themes)</a></li>
+<li><a href="#tweakssh">./tweaks.sh</a></li>
+</ul>
+</li>
+<li>
+<a href="#what-to-do-next">What to do next</a>
+</li>
+</ul></nav>
+      </details>
+      <article>
+        <header class="hero">
+          <p class="hero-kicker">A practical desktop guide</p>
+          <h1>Make Ubuntu look like macOS</h1>
+          <p class="lead">A beginner-friendly guide for <strong>Ubuntu 24.04 LTS (GNOME 46)</strong>. It recreates a real, working setup: the WhiteSur GTK and shell themes, WhiteSur icons, a macOS-style dock, and a few polish extensions. Optional steps at the end add cursors, left-side window buttons, a cleaner font, a Spotlight-style launcher, and a Firefox theme.</p>
+          <p class="follow">You can follow the steps one by one, or skip to the <a href="#all-in-one-install-script">all-in-one script</a> after you have taken a backup. Commands in the grey boxes can be copied and pasted into the Terminal app.</p>
+        </header>
+        <div class="content">
+<blockquote>
+<p><strong>What this is based on.</strong> These theme names, dock settings, and the light/dark switch script match a working Ubuntu 24.04 desktop that already uses WhiteSur-Dark, WhiteSur-Dark-solid, WhiteSur icons, Dash to Dock, Blur my Shell, Burn My Windows, Clipboard Indicator, and Tiling Assistant. Installer flags were checked against the official WhiteSur and Ulauncher documentation at the time of writing.</p>
+</blockquote>
+<hr />
+<h2 id="screenshots-wallpapers">Screenshots / Wallpapers</h2>
+<p>These photos come from a working Ubuntu 24.04 desktop that this guide recreates. The light and dark wallpapers are Ubuntu's stock <strong>Fuwafuwa Nanbatto-san</strong> by Amaral (3840×2160, shown here at 1920×1080). The lock screen is the WhiteSur GDM background — a red, teal and gold gradient in the style of macOS Monterey.</p>
+<div class="gallery">
+  <figure>
+    <a href="images/ubuntu_wallpaper.jpg" data-lightbox>
+      <img src="images/ubuntu_wallpaper.jpg" alt="Ubuntu 24.04 light desktop wallpaper, Fuwafuwa Nanbatto-san by Amaral: a colourful illustration of the Noble Numbat" width="1920" height="1080" loading="lazy">
+    </a>
+    <figcaption>Desktop wallpaper (light) — Fuwafuwa Nanbatto-san by Amaral</figcaption>
+  </figure>
+  <figure>
+    <a href="images/ubuntu_wallpaper_dark.jpg" data-lightbox>
+      <img src="images/ubuntu_wallpaper_dark.jpg" alt="Ubuntu 24.04 dark desktop wallpaper, a darker version of Fuwafuwa Nanbatto-san by Amaral" width="1920" height="1080" loading="lazy">
+    </a>
+    <figcaption>Desktop wallpaper (dark) — Fuwafuwa Nanbatto-san by Amaral</figcaption>
+  </figure>
+  <figure>
+    <a href="images/ubuntu_lockscreen.jpg" data-lightbox>
+      <img src="images/ubuntu_lockscreen.jpg" alt="Ubuntu lock and login screen using the WhiteSur GDM theme: a red, teal and gold macOS Monterey-style gradient" width="1280" height="720" loading="lazy">
+    </a>
+    <figcaption>Lock and login screen — WhiteSur GDM gradient</figcaption>
+  </figure>
+</div>
+
+<hr />
+<h2 id="what-youll-get">What you'll get</h2>
+<p>After the core steps, your desktop should look like this:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What is applied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App windows (GTK theme)</td>
+<td><code>WhiteSur-Dark</code> (and <code>WhiteSur-Light</code> when you switch to light mode)</td>
+</tr>
+<tr>
+<td>Top bar and menus (shell theme)</td>
+<td><code>WhiteSur-Dark-solid</code>, applied through the User Themes extension</td>
+</tr>
+<tr>
+<td>Icons</td>
+<td>WhiteSur</td>
+</tr>
+<tr>
+<td>Login screen</td>
+<td>WhiteSur GDM background (optional, needs administrator access)</td>
+</tr>
+<tr>
+<td>Dock</td>
+<td>Dash to Dock at the bottom, always visible, 54 px icons, 40% opaque, click to minimise</td>
+</tr>
+<tr>
+<td>Extra polish</td>
+<td>Blur my Shell, Burn My Windows, Clipboard Indicator, Tiling Assistant</td>
+</tr>
+<tr>
+<td>Light / dark</td>
+<td>A small startup script keeps WhiteSur in sync with Settings &gt; Appearance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Optional extras, clearly marked later:</p>
+<ul>
+<li>WhiteSur (or McMojave) cursors</li>
+<li>Traffic-light window buttons on the left</li>
+<li>Inter font (a free alternative to Apple's SF Pro)</li>
+<li>Ulauncher, a Spotlight-style search, on <code>Ctrl+Space</code> or <code>Super+Space</code></li>
+<li>The official WhiteSur Firefox theme</li>
+<li>Simple desktop widgets with Conky</li>
+</ul>
+<p><strong>Important:</strong> Ubuntu already ships a dock called Ubuntu Dock. It is a fork of Dash to Dock. If both are enabled they conflict and the dock can glitch or appear twice. This guide turns Ubuntu Dock <strong>off</strong>.</p>
+<hr />
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Do these before you change anything.</p>
+<h3 id="1-take-a-backup-or-a-timeshift-snapshot">1. Take a backup or a Timeshift snapshot</h3>
+<p>Theme tools are safe for your files, but the login-screen step edits system theme files. A snapshot makes it easy to undo everything.</p>
+<p>Timeshift is the usual tool on Ubuntu:</p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install -y timeshift
+</code></pre>
+<p>Open <strong>Timeshift</strong> from the app grid, choose <strong>RSYNC</strong>, pick a disk with enough free space (your main disk is fine for a first snapshot), and click <strong>Create</strong>. Wait until it finishes before you continue.</p>
+<p>If you prefer not to install Timeshift, at least copy anything important to a USB drive or cloud folder.</p>
+<h3 id="2-update-ubuntu-and-install-build-tools">2. Update Ubuntu and install build tools</h3>
+<p>WhiteSur is installed from source. You need <code>git</code> plus a few libraries the installer uses to compile the theme. The WhiteSur installer can also pull these in for you, but installing them first avoids surprises.</p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install -y \
+  git \
+  sassc \
+  libglib2.0-dev-bin \
+  libxml2-utils \
+  gnome-tweaks \
+  gnome-shell-extension-manager
+</code></pre>
+<p>Optional, only if you plan to theme the login screen or rebuild theme assets:</p>
+<pre><code class="language-bash">sudo apt install -y imagemagick dialog optipng inkscape
+</code></pre>
+<p><code>imagemagick</code> is used when you custom-tweak the GDM (login) background.</p>
+<h3 id="3-know-your-way-around-a-few-terms">3. Know your way around a few terms</h3>
+<ul>
+<li><strong>Terminal</strong> is the app named Terminal. Paste a command and press Enter.</li>
+<li><code>sudo</code> asks for your password. You will not see stars as you type. That is normal.</li>
+<li><strong>GNOME Tweaks</strong> changes themes, fonts, cursors, and window buttons.</li>
+<li><strong>Extension Manager</strong> installs and toggles GNOME Shell extensions (the dock, blur, animations).</li>
+<li><strong>GDM</strong> is the login and lock screen program.</li>
+<li><strong>libadwaita</strong> is the toolkit used by many built-in Ubuntu apps (Files, Settings, and others). Those apps ignore the theme in Tweaks unless you apply the extra libadwaita fix.</li>
+</ul>
+<p>Log out and back in after the big theme and extension steps so GNOME can reload. On Wayland (the default in Ubuntu 24.04) you cannot restart the shell with Alt+F2, <code>r</code>.</p>
+<hr />
+<h2 id="tools-to-download">Tools to download</h2>
+<p>You will install most of these from the Terminal. A few extensions are installed from inside Extension Manager, which fetches them from <a href="https://extensions.gnome.org/">extensions.gnome.org</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Why you need it</th>
+<th>How you get it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GNOME Tweaks</td>
+<td>Apply the GTK theme, icons, cursors, and fonts</td>
+<td><code>sudo apt install gnome-tweaks</code></td>
+</tr>
+<tr>
+<td>Extension Manager</td>
+<td>Search, install, and toggle extensions</td>
+<td><code>sudo apt install gnome-shell-extension-manager</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/vinceliuice/WhiteSur-gtk-theme">WhiteSur GTK theme</a></td>
+<td>macOS-like windows, top bar, and login screen</td>
+<td><code>git clone</code> + <code>./install.sh</code> (Step 2)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/vinceliuice/WhiteSur-icon-theme">WhiteSur icon theme</a></td>
+<td>macOS-like app and folder icons</td>
+<td><code>git clone</code> + <code>./install.sh</code> (Step 4)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/vinceliuice/WhiteSur-cursors">WhiteSur cursors</a></td>
+<td>macOS-like mouse pointer (optional)</td>
+<td><code>git clone</code> + <code>./install.sh</code> (Step 5)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/vinceliuice/McMojave-cursors">McMojave cursors</a></td>
+<td>Alternative macOS cursor set (optional)</td>
+<td>Same pattern as WhiteSur cursors</td>
+</tr>
+<tr>
+<td>User Themes</td>
+<td>Lets you apply a custom shell (top bar) theme</td>
+<td>Extension Manager, or <a href="https://extensions.gnome.org/extension/19/user-themes/">e.g.o/19</a></td>
+</tr>
+<tr>
+<td>Dash to Dock</td>
+<td>Persistent macOS-style dock at the bottom</td>
+<td>Extension Manager, or <a href="https://extensions.gnome.org/extension/307/dash-to-dock">e.g.o/307</a></td>
+</tr>
+<tr>
+<td>Blur my Shell</td>
+<td>Frosted-glass blur on the top bar, dock, and overview</td>
+<td>Extension Manager, or <a href="https://extensions.gnome.org/extension/3193/blur-my-shell">e.g.o/3193</a></td>
+</tr>
+<tr>
+<td>Burn My Windows</td>
+<td>Open and close window animations</td>
+<td>Extension Manager, or <a href="https://extensions.gnome.org/extension/4679/burn-my-windows/">e.g.o/4679</a></td>
+</tr>
+<tr>
+<td>Clipboard Indicator</td>
+<td>Clipboard history in the top bar</td>
+<td>Extension Manager, or <a href="https://extensions.gnome.org/extension/779/clipboard-indicator/">e.g.o/779</a></td>
+</tr>
+<tr>
+<td>Tiling Assistant</td>
+<td>Snap and tile windows</td>
+<td>Often already on Ubuntu 24.04; otherwise Extension Manager, or <a href="https://extensions.gnome.org/extension/3733/tiling-assistant/">e.g.o/3733</a></td>
+</tr>
+<tr>
+<td>Inter font</td>
+<td>Free, clean UI font (optional)</td>
+<td><code>sudo apt install fonts-inter</code></td>
+</tr>
+<tr>
+<td><a href="https://ulauncher.io/">Ulauncher</a></td>
+<td>Spotlight-style app launcher (optional)</td>
+<td>Official PPA, Step 11</td>
+</tr>
+<tr>
+<td>Timeshift</td>
+<td>System snapshots before you start</td>
+<td><code>sudo apt install timeshift</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>You do <strong>not</strong> need Ubuntu Dock, Plank, or Dash to Panel. Plank is a separate dock; Dash to Panel replaces the top bar as well. This guide uses Dash to Dock only.</p>
+<hr />
+<h2 id="step-1-install-gnome-tweaks-and-extension-manager">Step 1. Install GNOME Tweaks and Extension Manager</h2>
+<p>If you already ran the commands in Prerequisites, you can skip this.</p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install -y gnome-tweaks gnome-shell-extension-manager
+</code></pre>
+<p>Open <strong>Tweaks</strong> and <strong>Extension Manager</strong> once from the app grid to confirm they launch. You will use them in the later steps.</p>
+<hr />
+<h2 id="step-2-install-the-whitesur-gtk-and-shell-theme">Step 2. Install the WhiteSur GTK and shell theme</h2>
+<p>This is the main look: windows, buttons, and (once User Themes is on) the top bar.</p>
+<p>Create a folder for the source code, clone the official repository, and run the installer <strong>without</strong> <code>sudo</code>. Themes go into <code>~/.themes</code> in your home folder.</p>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/src&quot;
+cd &quot;$HOME/src&quot;
+git clone https://github.com/vinceliuice/WhiteSur-gtk-theme.git --depth=1
+cd WhiteSur-gtk-theme
+./install.sh -c dark -c light
+</code></pre>
+<p>What those flags mean:</p>
+<ul>
+<li><code>-c dark</code> and <code>-c light</code> install both colour variants, so the light/dark script later can switch between them. The official values are lowercase <code>dark</code> and <code>light</code>. The folders that appear in Tweaks are named <code>WhiteSur-Dark</code> and <code>WhiteSur-Light</code>.</li>
+<li>The installer also builds <strong>normal</strong> and <strong>solid</strong> opacity variants by default. You want the solid ones for the top bar (<code>WhiteSur-Dark-solid</code> / <code>WhiteSur-Light-solid</code>).</li>
+<li>Add <code>-t default</code> (or <code>-t blue</code>, <code>-t all</code>, and so on) if you want a different accent colour. The default is the Big Sur-style accent.</li>
+<li>Add <code>-N mojave</code> (or <code>stable</code>, <code>normal</code>, <code>glassy</code>, <code>right</code>) only if you want a different Files / Nautilus sidebar style.</li>
+</ul>
+<p>To see every option at any time:</p>
+<pre><code class="language-bash">./install.sh -h
+</code></pre>
+<p>Do not run <code>./install.sh</code> with <code>sudo</code>. That would install the theme as root and Tweaks will not see it in your user account.</p>
+<h3 id="apply-the-gtk-theme">Apply the GTK theme</h3>
+<p>You can do this in <strong>Tweaks</strong>:</p>
+<ol>
+<li>Open Tweaks.</li>
+<li>Go to <strong>Appearance</strong>.</li>
+<li>Set <strong>Themes &gt; Applications</strong> (or <strong>Legacy Applications</strong>) to <code>WhiteSur-Dark</code>.</li>
+<li>Leave the shell theme until User Themes is installed in Step 7.</li>
+</ol>
+<p>Or run:</p>
+<pre><code class="language-bash">gsettings set org.gnome.desktop.interface gtk-theme 'WhiteSur-Dark'
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+</code></pre>
+<hr />
+<h2 id="step-3-theme-libadwaita-gtk-4-apps">Step 3. Theme libadwaita (GTK 4) apps</h2>
+<p>Many built-in apps (Files, Settings, Text Editor, Calendar) use libadwaita. They will stay Ubuntu-styled until you copy WhiteSur into your GTK 4 config.</p>
+<p>From the same theme folder:</p>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+./install.sh -l -c dark
+</code></pre>
+<ul>
+<li><code>-l</code> writes theme files into <code>~/.config/gtk-4.0</code>.</li>
+<li>Default without <code>-c</code> is the dark theme. Use <code>./install.sh -l -c light</code> when you want the light libadwaita theme.</li>
+<li>Do <strong>not</strong> add <code>sudo</code>. The script will refuse <code>-l</code> if you run it as root.</li>
+</ul>
+<p>This method is the one the WhiteSur project documents, and it is not perfect: GTK 4 apps then follow that copied theme, and switching light/dark for those apps means running <code>./install.sh -l</code> again with the other colour. The <a href="#auto-light-and-dark-mode">switch script</a> later can do that for you if the theme folder is still on disk.</p>
+<p>Close and reopen GTK 4 apps to see the change.</p>
+<hr />
+<h2 id="step-4-install-whitesur-icons">Step 4. Install WhiteSur icons</h2>
+<pre><code class="language-bash">cd &quot;$HOME/src&quot;
+git clone https://github.com/vinceliuice/WhiteSur-icon-theme.git --depth=1
+cd WhiteSur-icon-theme
+./install.sh
+</code></pre>
+<p>This installs three icon themes into <code>~/.local/share/icons</code>:</p>
+<ul>
+<li><code>WhiteSur</code> — the default set, good with a dark top bar</li>
+<li><code>WhiteSur-light</code> — darker status icons, better on a light top bar</li>
+<li><code>WhiteSur-dark</code> — a fully dark-tinted variant</li>
+</ul>
+<p>Optional flags, if you want them:</p>
+<ul>
+<li><code>-a</code> alternative (redesigned) macOS-style icons</li>
+<li><code>-b</code> bolder panel icons, useful on a high-resolution display</li>
+<li><code>-t green</code> (or <code>purple</code>, <code>all</code>, and so on) for coloured folder variants</li>
+</ul>
+<p>Apply the icons in Tweaks (<strong>Appearance &gt; Icons &gt; WhiteSur</strong>), or:</p>
+<pre><code class="language-bash">gsettings set org.gnome.desktop.interface icon-theme 'WhiteSur'
+</code></pre>
+<hr />
+<h2 id="step-5-install-macos-style-cursors-optional">Step 5. Install macOS-style cursors <span class="optional">Optional</span></h2>
+<p>Ubuntu's default cursor is Yaru. WhiteSur cursors look much closer to macOS.</p>
+<pre><code class="language-bash">cd &quot;$HOME/src&quot;
+git clone https://github.com/vinceliuice/WhiteSur-cursors.git --depth=1
+cd WhiteSur-cursors
+./install.sh
+gsettings set org.gnome.desktop.interface cursor-theme 'WhiteSur-cursors'
+</code></pre>
+<p>You can also pick <strong>WhiteSur-cursors</strong> in Tweaks under <strong>Appearance &gt; Cursor</strong>.</p>
+<p>If you prefer the slightly different Mojave pointer, use this instead (or as well, then choose one in Tweaks):</p>
+<pre><code class="language-bash">cd &quot;$HOME/src&quot;
+git clone https://github.com/vinceliuice/McMojave-cursors.git --depth=1
+cd McMojave-cursors
+./install.sh
+</code></pre>
+<p>After it finishes, open Tweaks and select the McMojave cursor theme (it usually appears as <code>McMojave-cursors</code>). You may need to log out and back in before every app uses the new pointer.</p>
+<hr />
+<h2 id="step-6-theme-the-login-screen-optional">Step 6. Theme the login screen <span class="optional">Optional</span></h2>
+<p>This changes the screen you see before you log in, and typically the lock screen background as well. It edits system files, so it needs <code>sudo</code>, and you should have a Timeshift snapshot first.</p>
+<figure class="shot">
+  <a href="images/ubuntu_lockscreen.jpg" data-lightbox>
+    <img src="images/ubuntu_lockscreen.jpg" alt="The WhiteSur GDM lock and login screen background: a red, teal and gold macOS Monterey-style gradient" width="1280" height="720" loading="lazy">
+  </a>
+  <figcaption>The WhiteSur GDM background that replaces Ubuntu's default grey login and lock screen.</figcaption>
+</figure>
+
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+sudo ./tweaks.sh -g
+</code></pre>
+<p><code>-g</code> installs the default WhiteSur GDM theme, including its gradient background.</p>
+<p>Useful extras, still with <code>sudo</code>:</p>
+<pre><code class="language-bash"># Use your own photo as the login background
+sudo ./tweaks.sh -g -b &quot;/path/to/your-picture.jpg&quot;
+
+# Default WhiteSur background, but do not darken or blur it
+sudo ./tweaks.sh -g -nd -nb
+
+# Blank background
+sudo ./tweaks.sh -g -b blank
+</code></pre>
+<p>To put the original Ubuntu login screen back later:</p>
+<pre><code class="language-bash">sudo ./tweaks.sh -g -r
+</code></pre>
+<p>If a later Ubuntu update restores the default login screen or leaves it looking broken, run <code>sudo ./tweaks.sh -g</code> again. See <a href="#troubleshooting">Troubleshooting</a>.</p>
+<hr />
+<h2 id="step-7-install-and-configure-extensions">Step 7. Install and configure extensions</h2>
+<p>Open <strong>Extension Manager</strong>. If Ubuntu asks you to enable extension support, accept it.</p>
+<p>Use the <strong>Browse</strong> tab to search for each name below, install it, then turn it <strong>on</strong> in the <strong>Installed</strong> tab. User Themes must be on before the shell theme will apply.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>extensions.gnome.org</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User Themes</td>
+<td><a href="https://extensions.gnome.org/extension/19/user-themes/">extension 19</a></td>
+<td>Required for the top-bar theme</td>
+</tr>
+<tr>
+<td>Dash to Dock</td>
+<td><a href="https://extensions.gnome.org/extension/307/dash-to-dock">extension 307</a></td>
+<td>The macOS-style dock</td>
+</tr>
+<tr>
+<td>Blur my Shell</td>
+<td><a href="https://extensions.gnome.org/extension/3193/blur-my-shell">extension 3193</a></td>
+<td>Frosted glass</td>
+</tr>
+<tr>
+<td>Burn My Windows</td>
+<td><a href="https://extensions.gnome.org/extension/4679/burn-my-windows/">extension 4679</a></td>
+<td>Window open/close animations</td>
+</tr>
+<tr>
+<td>Clipboard Indicator</td>
+<td><a href="https://extensions.gnome.org/extension/779/clipboard-indicator/">extension 779</a></td>
+<td>Clipboard history</td>
+</tr>
+<tr>
+<td>Tiling Assistant</td>
+<td><a href="https://extensions.gnome.org/extension/3733/tiling-assistant/">extension 3733</a></td>
+<td>Ubuntu 24.04 often already includes this; just enable it if it is already listed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Make sure <strong>Ubuntu Dock</strong> is <strong>off</strong>. In Extension Manager, find Ubuntu Dock and disable it. If both docks stay on, you will get conflicts.</p>
+<p>You can also do that in a terminal:</p>
+<pre><code class="language-bash"># Turn off Ubuntu's built-in dock so it does not fight Dash to Dock
+gnome-extensions disable ubuntu-dock@ubuntu.com
+
+# Turn on the extensions you just installed (safe to re-run)
+gnome-extensions enable user-theme@gnome-shell-extensions.gcampax.github.com
+gnome-extensions enable dash-to-dock@micxgx.gmail.com
+gnome-extensions enable blur-my-shell@aunetx
+gnome-extensions enable burn-my-windows@schneegans.github.com
+gnome-extensions enable clipboard-indicator@tudmotu.com
+</code></pre>
+<p>Tiling Assistant may appear under either of these IDs, depending on whether you use Ubuntu's package or the one from extensions.gnome.org:</p>
+<pre><code class="language-bash">gnome-extensions enable tiling-assistant@ubuntu.com
+# or, if that prints an error:
+gnome-extensions enable tiling-assistant@leleat-on-github
+</code></pre>
+<p>List everything and its on/off state with:</p>
+<pre><code class="language-bash">gnome-extensions list --details
+</code></pre>
+<h3 id="apply-the-shell-theme">Apply the shell theme</h3>
+<p>In Tweaks, go to <strong>Appearance</strong> and set <strong>Shell</strong> to <code>WhiteSur-Dark-solid</code>. If the Shell row is greyed out, User Themes is not enabled yet.</p>
+<p>Or run:</p>
+<pre><code class="language-bash">gsettings set org.gnome.shell.extensions.user-theme name 'WhiteSur-Dark-solid'
+</code></pre>
+<h3 id="configure-dash-to-dock-macos-like">Configure Dash to Dock (macOS-like)</h3>
+<p>These settings match the working setup: bottom, always visible, 54 px icons, fixed 40% opacity, click an open app to minimise, dock height at 90% of the screen.</p>
+<pre><code class="language-bash">gsettings set org.gnome.shell.extensions.dash-to-dock dock-position 'BOTTOM'
+gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed true
+gsettings set org.gnome.shell.extensions.dash-to-dock extend-height false
+gsettings set org.gnome.shell.extensions.dash-to-dock autohide false
+gsettings set org.gnome.shell.extensions.dash-to-dock intellihide false
+gsettings set org.gnome.shell.extensions.dash-to-dock dash-max-icon-size 54
+gsettings set org.gnome.shell.extensions.dash-to-dock transparency-mode 'FIXED'
+gsettings set org.gnome.shell.extensions.dash-to-dock background-opacity 0.4
+gsettings set org.gnome.shell.extensions.dash-to-dock click-action 'minimize'
+gsettings set org.gnome.shell.extensions.dash-to-dock height-fraction 0.9
+</code></pre>
+<p>You can also open Dash to Dock's settings from Extension Manager and check the same values there.</p>
+<p>If the dock colours look slightly off against WhiteSur, the theme project includes a dedicated fix. Run it <strong>without</strong> <code>sudo</code>:</p>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+./tweaks.sh -d
+</code></pre>
+<p><code>-d</code> is <code>--dash-to-dock</code>. It only patches the Dash to Dock theme. It is not an uninstall flag.</p>
+<p>Log out and log back in so the dock and shell theme settle.</p>
+<hr />
+<h2 id="step-8-blur-my-shell-and-burn-my-windows-tips">Step 8. Blur my Shell and Burn My Windows tips</h2>
+<p>These two are about taste. A light touch looks more like macOS; too much blur or motion can feel busy.</p>
+<p><strong>Blur my Shell</strong> (open its settings from Extension Manager):</p>
+<ul>
+<li>Enable blur on the <strong>overview</strong>, <strong>top panel</strong>, and <strong>Dash to Dock</strong>.</li>
+<li>Start with a moderate blur sigma (around 20–30) and a little brightness, then adjust.</li>
+<li>If the top bar already comes from <code>WhiteSur-Dark-solid</code> and looks too muddy, reduce panel blur or turn panel blur off and keep it on the overview only.</li>
+</ul>
+<p><strong>Burn My Windows</strong>:</p>
+<ul>
+<li>Pick one effect for opening and one for closing. Fire, Energize, or Appearance is enough.</li>
+<li>Keep animations short (a few hundred milliseconds). Long effects slow the desktop down.</li>
+<li>If an effect stutters, switch to a simpler one or disable the extension on battery.</li>
+</ul>
+<p>You can leave both extensions at their defaults and still get a clear improvement over stock Ubuntu.</p>
+<hr />
+<h2 id="step-9-move-window-buttons-to-the-left-optional">Step 9. Move window buttons to the left <span class="optional">Optional</span></h2>
+<p>macOS puts the close, minimise, and zoom buttons on the left. Ubuntu puts them on the right. This command moves them:</p>
+<pre><code class="language-bash">gsettings set org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:'
+</code></pre>
+<p>The colon is required. Everything before the colon is the left side; everything after it is the right side. Leaving the right side empty is the macOS layout.</p>
+<p>To put the buttons back on the right later:</p>
+<pre><code class="language-bash">gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close'
+</code></pre>
+<p>Some libadwaita apps may still draw their own header bar. The libadwaita step in Step 3 helps, but a few apps will not follow perfectly.</p>
+<hr />
+<h2 id="step-10-install-a-macos-like-font-optional">Step 10. Install a macOS-like font <span class="optional">Optional</span></h2>
+<h3 id="inter-recommended-free">Inter (recommended, free)</h3>
+<p><a href="https://rsms.me/inter/">Inter</a> is a free, open font designed for screens. It is the closest well-licensed stand-in for San Francisco, and Ubuntu 24.04 packages it.</p>
+<pre><code class="language-bash">sudo apt install -y fonts-inter
+gsettings set org.gnome.desktop.interface font-name 'Inter 11'
+gsettings set org.gnome.desktop.interface document-font-name 'Inter 11'
+gsettings set org.gnome.desktop.wm.preferences titlebar-font 'Inter Bold 11'
+</code></pre>
+<p>You can also set these in Tweaks under <strong>Fonts</strong>.</p>
+<p>If you prefer the variable-font package:</p>
+<pre><code class="language-bash">sudo apt install -y fonts-inter-variable
+gsettings set org.gnome.desktop.interface font-name 'Inter Variable 11'
+gsettings set org.gnome.desktop.interface document-font-name 'Inter Variable 11'
+gsettings set org.gnome.desktop.wm.preferences titlebar-font 'Inter Variable Bold 11'
+</code></pre>
+<p>To go back to Ubuntu's fonts:</p>
+<pre><code class="language-bash">gsettings reset org.gnome.desktop.interface font-name
+gsettings reset org.gnome.desktop.interface document-font-name
+gsettings reset org.gnome.desktop.wm.preferences titlebar-font
+</code></pre>
+<h3 id="sf-pro-apple-licensed-not-installed-here">SF Pro (Apple-licensed, not installed here)</h3>
+<p>Apple's <strong>SF Pro</strong> (San Francisco) is the font macOS itself uses. It is licensed by Apple for use on Apple hardware and in software targeting Apple platforms. This guide does <strong>not</strong> bundle it or link to unofficial copies.</p>
+<p>If you already own a Mac and have a legitimate copy of SF Pro, you can install those font files into <code>~/.local/share/fonts</code>, run <code>fc-cache -f</code>, then pick <strong>SF Pro Text</strong> or <strong>SF Pro Display</strong> in Tweaks. Otherwise, stay with Inter.</p>
+<hr />
+<h2 id="step-11-install-ulauncher-as-a-spotlight-search-optional">Step 11. Install Ulauncher as a Spotlight search <span class="optional">Optional</span></h2>
+<p><a href="https://ulauncher.io/">Ulauncher</a> is a fast app launcher. It is the closest simple equivalent to macOS Spotlight. On Ubuntu 24.04 (Noble), install the stable build from the official PPA:</p>
+<pre><code class="language-bash">sudo apt install -y software-properties-common
+sudo add-apt-repository -y ppa:agornostal/ulauncher
+sudo apt update
+sudo apt install -y ulauncher
+</code></pre>
+<p>Start it once from the app grid, or:</p>
+<pre><code class="language-bash">ulauncher
+</code></pre>
+<p>In Ulauncher's preferences:</p>
+<ol>
+<li>Turn on <strong>Launch at login</strong>.</li>
+<li>Set the shortcut to <strong>Ctrl+Space</strong> (the usual default) or <strong>Super+Space</strong> if you want it to feel like Spotlight.</li>
+</ol>
+<p><code>Super+Space</code> is often already used by Ubuntu to switch keyboard layouts. If the shortcut does not work, open <strong>Settings &gt; Keyboard &gt; Keyboard Shortcuts &gt; Typing</strong> and change <strong>Switch to next input source</strong> to something else first, then assign Super+Space in Ulauncher.</p>
+<p>If your package includes a user service, you can also start it in the background with:</p>
+<pre><code class="language-bash">systemctl --user enable --now ulauncher
+</code></pre>
+<p>If that command reports that the service does not exist, just use the <strong>Launch at login</strong> checkbox in the Ulauncher window.</p>
+<p>Alternative install, if you would rather not add a PPA: download the <code>.deb</code> from <a href="https://ulauncher.io/">ulauncher.io</a> or the project's GitHub releases, then run <code>sudo apt install ./ulauncher_x.y.z_all.deb</code> (use the real file name).</p>
+<hr />
+<h2 id="step-12-theme-firefox-optional">Step 12. Theme Firefox <span class="optional">Optional</span></h2>
+<p>WhiteSur includes a Safari-like Firefox theme. From the GTK theme folder, run this <strong>without</strong> <code>sudo</code>:</p>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+./tweaks.sh -f
+</code></pre>
+<p><code>-f</code> is <code>--firefox</code>. Then close Firefox completely and open it again.</p>
+<p>To connect or adjust the theme for your current Firefox profiles:</p>
+<pre><code class="language-bash">./tweaks.sh -e
+</code></pre>
+<p>A Monterey-style variant is available if you prefer it:</p>
+<pre><code class="language-bash">./tweaks.sh -f monterey
+</code></pre>
+<p>To remove the Firefox theme later:</p>
+<pre><code class="language-bash">./tweaks.sh -f -r
+</code></pre>
+<p><strong>Do not confuse <code>-f</code> with <code>-F</code>.</strong> In WhiteSur's <code>tweaks.sh</code>, <code>-F</code> is <code>--flatpak</code> and connects the GTK theme to Flatpak apps. It is not the Firefox installer. If you use Flatpak apps and they still look like stock GNOME, you can run:</p>
+<pre><code class="language-bash">sudo flatpak override --filesystem=xdg-config/gtk-3.0
+sudo flatpak override --filesystem=xdg-config/gtk-4.0
+cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+./tweaks.sh -F
+</code></pre>
+<hr />
+<h2 id="auto-light-and-dark-mode">Auto light and dark mode</h2>
+<p>Ubuntu's <strong>Settings &gt; Appearance</strong> has Light and Dark modes. WhiteSur does not follow that toggle by itself. A short script watches the setting and switches:</p>
+<ul>
+<li>Dark: GTK <code>WhiteSur-Dark</code>, shell <code>WhiteSur-Dark-solid</code>, icons <code>WhiteSur</code></li>
+<li>Light: GTK <code>WhiteSur-Light</code>, shell <code>WhiteSur-Light-solid</code>, icons <code>WhiteSur-light</code></li>
+</ul>
+<p>If the WhiteSur GTK repo is still at <code>~/src/WhiteSur-gtk-theme</code>, the script also re-applies the matching libadwaita theme.</p>
+<h3 id="1-save-the-script-and-make-it-executable">1. Save the script and make it executable</h3>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/.local/bin&quot;
+cat &gt; &quot;$HOME/.local/bin/whitesur-switch.sh&quot; &lt;&lt; 'EOF'
+#!/usr/bin/env bash
+# Keep WhiteSur GTK, shell, and icon themes in sync with Ubuntu light/dark mode.
+set -euo pipefail
+
+GTK_SCHEMA=&quot;org.gnome.desktop.interface&quot;
+SHELL_SCHEMA=&quot;org.gnome.shell.extensions.user-theme&quot;
+# Change this if you cloned the theme somewhere else.
+WHITESUR_GTK_DIR=&quot;${WHITESUR_GTK_DIR:-$HOME/src/WhiteSur-gtk-theme}&quot;
+
+apply_theme() {
+  local color_scheme
+  color_scheme=&quot;$(gsettings get &quot;$GTK_SCHEMA&quot; color-scheme)&quot;
+
+  # gsettings returns quoted values such as 'prefer-dark'
+  if [[ &quot;$color_scheme&quot; == *&quot;prefer-dark&quot;* ]]; then
+    gsettings set &quot;$GTK_SCHEMA&quot; gtk-theme 'WhiteSur-Dark'
+    gsettings set &quot;$GTK_SCHEMA&quot; icon-theme 'WhiteSur'
+    gsettings set &quot;$SHELL_SCHEMA&quot; name 'WhiteSur-Dark-solid'
+    if [[ -x &quot;$WHITESUR_GTK_DIR/install.sh&quot; ]]; then
+      (cd &quot;$WHITESUR_GTK_DIR&quot; &amp;&amp; ./install.sh -l -c dark)
+    fi
+  else
+    gsettings set &quot;$GTK_SCHEMA&quot; gtk-theme 'WhiteSur-Light'
+    gsettings set &quot;$GTK_SCHEMA&quot; icon-theme 'WhiteSur-light'
+    gsettings set &quot;$SHELL_SCHEMA&quot; name 'WhiteSur-Light-solid'
+    if [[ -x &quot;$WHITESUR_GTK_DIR/install.sh&quot; ]]; then
+      (cd &quot;$WHITESUR_GTK_DIR&quot; &amp;&amp; ./install.sh -l -c light)
+    fi
+  fi
+}
+
+apply_theme
+
+# Stay running and switch again whenever Appearance is changed.
+gsettings monitor &quot;$GTK_SCHEMA&quot; color-scheme | while read -r _; do
+  apply_theme
+done
+EOF
+chmod +x &quot;$HOME/.local/bin/whitesur-switch.sh&quot;
+</code></pre>
+<p>Try it once:</p>
+<pre><code class="language-bash"># Applies the current mode, then waits for changes. Press Ctrl+C when you are done testing.
+&quot;$HOME/.local/bin/whitesur-switch.sh&quot;
+</code></pre>
+<p>Flip <strong>Settings &gt; Appearance</strong> between Dark and Light. The windows, top bar, and icons should follow. GTK 4 apps may need to be closed and reopened after a switch.</p>
+<h3 id="2-start-it-automatically-when-you-log-in">2. Start it automatically when you log in</h3>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/.config/autostart&quot;
+cat &gt; &quot;$HOME/.config/autostart/whitesur-switch.desktop&quot; &lt;&lt; EOF
+[Desktop Entry]
+Type=Application
+Name=WhiteSur Light/Dark Switch
+Comment=Keep the WhiteSur theme in sync with Ubuntu light and dark mode
+Exec=$HOME/.local/bin/whitesur-switch.sh
+Icon=preferences-desktop-theme
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=2
+EOF
+</code></pre>
+<p>The <code>.desktop</code> file uses your real home path, not <code>~</code>. After the next login, the script runs in the background. To stop it, remove that file or turn the entry off in <strong>Tweaks &gt; Startup Applications</strong>.</p>
+<hr />
+<h2 id="optional-desktop-widgets">Optional desktop widgets</h2>
+<p>macOS has desktop widgets. Stock GNOME does not, and the working setup this guide is based on did not use any. If you want a clock, weather, or system-monitor card on the desktop, these are the usual options:</p>
+<ul>
+<li><strong>Conky</strong> is a lightweight desktop system monitor. Install it with <code>sudo apt install -y conky-all</code>. You then drop a config file in <code>~/.config/conky/</code> and add Conky to <strong>Startup Applications</strong>. There are many ready-made "macOS widget" Conky themes online; inspect a theme before you run it, and only download from a source you trust.</li>
+<li><strong>GNOME extensions</strong> such as a desktop clock or weather extension can add one or two widgets without Conky. Browse Extension Manager and test one at a time so you can tell which extension caused a problem.</li>
+<li>Third-party widget layers exist, but they are heavier and more likely to break after a GNOME update. Skip them until the rest of the desktop is stable.</li>
+</ul>
+<p>This is optional polish. The macOS look already comes mostly from WhiteSur, the dock, and the blur.</p>
+<hr />
+<h2 id="all-in-one-install-script">All-in-one install script</h2>
+<p>The script below runs the <strong>core</strong> setup: packages, WhiteSur GTK (light and dark, plus libadwaita), WhiteSur icons, WhiteSur cursors, the GTK / icon / shell theme settings, left window buttons, Inter, the Dash to Dock settings, Ubuntu Dock disabled, the switch script, and the autostart entry.</p>
+<p>It does <strong>not</strong> install GNOME extensions from the internet (do that in Extension Manager first), does <strong>not</strong> change the login screen, and does <strong>not</strong> install Ulauncher or the Firefox theme. Those steps need a browser, your password at a prompt, or a personal choice. The script prints a reminder at the end.</p>
+<ol>
+<li>Finish <a href="#step-7-install-and-configure-extensions">Step 7</a> in Extension Manager first, so User Themes and Dash to Dock exist.</li>
+<li>Save the script, make it executable, and run it.</li>
+</ol>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/src&quot;
+cat &gt; &quot;$HOME/src/setup-macos-look.sh&quot; &lt;&lt; 'EOF'
+#!/usr/bin/env bash
+# setup-macos-look.sh — core WhiteSur / macOS-look setup for Ubuntu 24.04 (GNOME 46)
+# Review this file, then run:  bash &quot;$HOME/src/setup-macos-look.sh&quot;
+set -euo pipefail
+
+SRC=&quot;${SRC:-$HOME/src}&quot;
+GTK_DIR=&quot;$SRC/WhiteSur-gtk-theme&quot;
+ICON_DIR=&quot;$SRC/WhiteSur-icon-theme&quot;
+CURSOR_DIR=&quot;$SRC/WhiteSur-cursors&quot;
+
+echo &quot;==&gt; Installing packages (will ask for your password)...&quot;
+sudo apt update
+sudo apt install -y \
+  git sassc libglib2.0-dev-bin libxml2-utils \
+  gnome-tweaks gnome-shell-extension-manager \
+  fonts-inter
+
+mkdir -p &quot;$SRC&quot;
+
+clone_or_update() {
+  local url=&quot;$1&quot; dest=&quot;$2&quot;
+  if [[ -d &quot;$dest/.git&quot; ]]; then
+    echo &quot;==&gt; Updating $(basename &quot;$dest&quot;)...&quot;
+    git -C &quot;$dest&quot; pull --ff-only || true
+  else
+    echo &quot;==&gt; Cloning $(basename &quot;$dest&quot;)...&quot;
+    git clone --depth=1 &quot;$url&quot; &quot;$dest&quot;
+  fi
+}
+
+clone_or_update https://github.com/vinceliuice/WhiteSur-gtk-theme.git &quot;$GTK_DIR&quot;
+clone_or_update https://github.com/vinceliuice/WhiteSur-icon-theme.git &quot;$ICON_DIR&quot;
+clone_or_update https://github.com/vinceliuice/WhiteSur-cursors.git &quot;$CURSOR_DIR&quot;
+
+echo &quot;==&gt; Installing WhiteSur GTK themes (dark + light) and libadwaita...&quot;
+# Official color values are lowercase: dark, light
+(cd &quot;$GTK_DIR&quot; &amp;&amp; ./install.sh -c dark -c light)
+(cd &quot;$GTK_DIR&quot; &amp;&amp; ./install.sh -l -c dark)
+
+echo &quot;==&gt; Installing WhiteSur icons and cursors...&quot;
+(cd &quot;$ICON_DIR&quot; &amp;&amp; ./install.sh)
+(cd &quot;$CURSOR_DIR&quot; &amp;&amp; ./install.sh)
+
+echo &quot;==&gt; Applying theme, icons, cursors, font, and window buttons...&quot;
+gsettings set org.gnome.desktop.interface gtk-theme 'WhiteSur-Dark'
+gsettings set org.gnome.desktop.interface icon-theme 'WhiteSur'
+gsettings set org.gnome.desktop.interface cursor-theme 'WhiteSur-cursors'
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+gsettings set org.gnome.desktop.interface font-name 'Inter 11'
+gsettings set org.gnome.desktop.interface document-font-name 'Inter 11'
+gsettings set org.gnome.desktop.wm.preferences titlebar-font 'Inter Bold 11'
+gsettings set org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:'
+
+# Shell theme applies only if User Themes is already enabled
+if gsettings list-schemas | grep -qx 'org.gnome.shell.extensions.user-theme'; then
+  gsettings set org.gnome.shell.extensions.user-theme name 'WhiteSur-Dark-solid'
+else
+  echo &quot;!! User Themes is not enabled yet. Turn it on in Extension Manager, then run:&quot;
+  echo &quot;   gsettings set org.gnome.shell.extensions.user-theme name 'WhiteSur-Dark-solid'&quot;
+fi
+
+echo &quot;==&gt; Configuring Dash to Dock and disabling Ubuntu Dock...&quot;
+# Hide Ubuntu Dock so it does not conflict with Dash to Dock
+gnome-extensions disable ubuntu-dock@ubuntu.com || true
+
+if gsettings list-schemas | grep -qx 'org.gnome.shell.extensions.dash-to-dock'; then
+  gsettings set org.gnome.shell.extensions.dash-to-dock dock-position 'BOTTOM'
+  gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed true
+  gsettings set org.gnome.shell.extensions.dash-to-dock extend-height false
+  gsettings set org.gnome.shell.extensions.dash-to-dock autohide false
+  gsettings set org.gnome.shell.extensions.dash-to-dock intellihide false
+  gsettings set org.gnome.shell.extensions.dash-to-dock dash-max-icon-size 54
+  gsettings set org.gnome.shell.extensions.dash-to-dock transparency-mode 'FIXED'
+  gsettings set org.gnome.shell.extensions.dash-to-dock background-opacity 0.4
+  gsettings set org.gnome.shell.extensions.dash-to-dock click-action 'minimize'
+  gsettings set org.gnome.shell.extensions.dash-to-dock height-fraction 0.9
+  (cd &quot;$GTK_DIR&quot; &amp;&amp; ./tweaks.sh -d) || true
+else
+  echo &quot;!! Dash to Dock is not installed yet. Install it in Extension Manager, then re-run this script.&quot;
+fi
+
+echo &quot;==&gt; Installing the light/dark switch script...&quot;
+mkdir -p &quot;$HOME/.local/bin&quot; &quot;$HOME/.config/autostart&quot;
+# The switch script is written next to this setup script's conventions.
+cat &gt; &quot;$HOME/.local/bin/whitesur-switch.sh&quot; &lt;&lt; 'SWITCH'
+#!/usr/bin/env bash
+set -euo pipefail
+GTK_SCHEMA=&quot;org.gnome.desktop.interface&quot;
+SHELL_SCHEMA=&quot;org.gnome.shell.extensions.user-theme&quot;
+WHITESUR_GTK_DIR=&quot;${WHITESUR_GTK_DIR:-$HOME/src/WhiteSur-gtk-theme}&quot;
+apply_theme() {
+  local color_scheme
+  color_scheme=&quot;$(gsettings get &quot;$GTK_SCHEMA&quot; color-scheme)&quot;
+  if [[ &quot;$color_scheme&quot; == *&quot;prefer-dark&quot;* ]]; then
+    gsettings set &quot;$GTK_SCHEMA&quot; gtk-theme 'WhiteSur-Dark'
+    gsettings set &quot;$GTK_SCHEMA&quot; icon-theme 'WhiteSur'
+    gsettings set &quot;$SHELL_SCHEMA&quot; name 'WhiteSur-Dark-solid' 2&gt;/dev/null || true
+    if [[ -x &quot;$WHITESUR_GTK_DIR/install.sh&quot; ]]; then
+      (cd &quot;$WHITESUR_GTK_DIR&quot; &amp;&amp; ./install.sh -l -c dark)
+    fi
+  else
+    gsettings set &quot;$GTK_SCHEMA&quot; gtk-theme 'WhiteSur-Light'
+    gsettings set &quot;$GTK_SCHEMA&quot; icon-theme 'WhiteSur-light'
+    gsettings set &quot;$SHELL_SCHEMA&quot; name 'WhiteSur-Light-solid' 2&gt;/dev/null || true
+    if [[ -x &quot;$WHITESUR_GTK_DIR/install.sh&quot; ]]; then
+      (cd &quot;$WHITESUR_GTK_DIR&quot; &amp;&amp; ./install.sh -l -c light)
+    fi
+  fi
+}
+apply_theme
+gsettings monitor &quot;$GTK_SCHEMA&quot; color-scheme | while read -r _; do
+  apply_theme
+done
+SWITCH
+chmod +x &quot;$HOME/.local/bin/whitesur-switch.sh&quot;
+
+cat &gt; &quot;$HOME/.config/autostart/whitesur-switch.desktop&quot; &lt;&lt; DESKTOP
+[Desktop Entry]
+Type=Application
+Name=WhiteSur Light/Dark Switch
+Comment=Keep the WhiteSur theme in sync with Ubuntu light and dark mode
+Exec=$HOME/.local/bin/whitesur-switch.sh
+Icon=preferences-desktop-theme
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=2
+DESKTOP
+
+echo
+echo &quot;Core setup finished.&quot;
+echo &quot;Still to do (see the guide):&quot;
+echo &quot;  1. In Extension Manager, install and enable: User Themes, Dash to Dock,&quot;
+echo &quot;     Blur my Shell, Burn My Windows, Clipboard Indicator, Tiling Assistant.&quot;
+echo &quot;  2. Confirm Ubuntu Dock is disabled.&quot;
+echo &quot;  3. Optional login screen:   cd \&quot;$GTK_DIR\&quot; &amp;&amp; sudo ./tweaks.sh -g&quot;
+echo &quot;  4. Optional Firefox theme:  cd \&quot;$GTK_DIR\&quot; &amp;&amp; ./tweaks.sh -f&quot;
+echo &quot;  5. Optional Ulauncher:      sudo add-apt-repository ppa:agornostal/ulauncher &amp;&amp; sudo apt update &amp;&amp; sudo apt install ulauncher&quot;
+echo &quot;  6. Log out and log back in.&quot;
+EOF
+chmod +x &quot;$HOME/src/setup-macos-look.sh&quot;
+bash &quot;$HOME/src/setup-macos-look.sh&quot;
+</code></pre>
+<p>The last line runs the script immediately. If you only want to save it for now, skip that last <code>bash</code> line and run <code>bash "$HOME/src/setup-macos-look.sh"</code> when you are ready.</p>
+<hr />
+<h2 id="how-to-revert-or-uninstall">How to revert or uninstall</h2>
+<p>You can undo one piece or everything. None of these commands delete your documents.</p>
+<h3 id="reset-appearance-settings">Reset appearance settings</h3>
+<pre><code class="language-bash">gsettings reset org.gnome.desktop.interface gtk-theme
+gsettings reset org.gnome.desktop.interface icon-theme
+gsettings reset org.gnome.desktop.interface cursor-theme
+gsettings reset org.gnome.desktop.interface color-scheme
+gsettings reset org.gnome.desktop.interface font-name
+gsettings reset org.gnome.desktop.interface document-font-name
+gsettings reset org.gnome.desktop.wm.preferences titlebar-font
+gsettings reset org.gnome.desktop.wm.preferences button-layout
+gsettings reset org.gnome.shell.extensions.user-theme name || true
+</code></pre>
+<p>Reset the dock, then turn Ubuntu Dock back on and Dash to Dock off:</p>
+<pre><code class="language-bash">gsettings reset-recursively org.gnome.shell.extensions.dash-to-dock || true
+gnome-extensions disable dash-to-dock@micxgx.gmail.com || true
+gnome-extensions enable ubuntu-dock@ubuntu.com
+</code></pre>
+<h3 id="remove-the-whitesur-gtk-theme">Remove the WhiteSur GTK theme</h3>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+./install.sh -r
+# Also remove the copied GTK 4 / libadwaita files
+./install.sh -l -r
+</code></pre>
+<p><code>-r</code> is <code>--remove</code>. After this, Tweaks will no longer list WhiteSur.</p>
+<p>If libadwaita apps still look odd, delete the leftover config and reopen those apps:</p>
+<pre><code class="language-bash">rm -rf &quot;$HOME/.config/gtk-4.0&quot;
+</code></pre>
+<h3 id="restore-the-original-login-screen">Restore the original login screen</h3>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+sudo ./tweaks.sh -g -r
+</code></pre>
+<h3 id="remove-the-firefox-theme-and-the-flatpak-hook">Remove the Firefox theme and the Flatpak hook</h3>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+./tweaks.sh -f -r
+./tweaks.sh -F -r
+</code></pre>
+<h3 id="remove-icons-and-cursors">Remove icons and cursors</h3>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-icon-theme&quot;
+./install.sh -r
+
+# Cursors have no -r flag; remove the installed folder instead
+rm -rf &quot;$HOME/.local/share/icons/WhiteSur-cursors&quot;
+</code></pre>
+<h3 id="remove-the-switch-script-and-ulauncher">Remove the switch script and Ulauncher</h3>
+<pre><code class="language-bash">rm -f &quot;$HOME/.local/bin/whitesur-switch.sh&quot;
+rm -f &quot;$HOME/.config/autostart/whitesur-switch.desktop&quot;
+# Optional:
+sudo apt remove --autoremove -y ulauncher
+sudo add-apt-repository -y --remove ppa:agornostal/ulauncher
+</code></pre>
+<p>Disable any extensions you no longer want in Extension Manager.</p>
+<p>If something still looks wrong after all of that, restore your Timeshift snapshot.</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>The top bar did not change.</strong> User Themes must be enabled, then the shell theme set to <code>WhiteSur-Dark-solid</code>. Log out and log back in. On Wayland (Ubuntu's default) Alt+F2, <code>r</code> will not reload the shell.</p>
+<p><strong>I see two docks, or the dock flickers.</strong> Ubuntu Dock and Dash to Dock are both on. Disable Ubuntu Dock:</p>
+<pre><code class="language-bash">gnome-extensions disable ubuntu-dock@ubuntu.com
+</code></pre>
+<p>Then log out and back in.</p>
+<p><strong>An extension shows an error after an Ubuntu or GNOME update.</strong> Open Extension Manager. If an extension is marked as incompatible, wait for an update or turn it off. Dash to Dock, Blur my Shell, and Burn My Windows sometimes lag a GNOME version. The rest of the GTK theme will still work without them.</p>
+<p><strong>Files, Settings, or other built-in apps still look like Ubuntu.</strong> Those are libadwaita apps. Re-run <code>./install.sh -l -c dark</code> (or <code>-c light</code>) from <code>~/src/WhiteSur-gtk-theme</code>, then fully quit and reopen the app. Remember that this overwrites <code>~/.config/gtk-4.0</code>.</p>
+<p><strong>The login screen broke, went black, or jumped back to the Ubuntu background after an update.</strong> A <code>gnome-shell</code> or GDM update can replace the themed files. Restore the original, then apply WhiteSur again if you still want it:</p>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+sudo ./tweaks.sh -g -r
+sudo ./tweaks.sh -g
+</code></pre>
+<p>If the login screen will not appear at all, use a Timeshift snapshot, or switch to a text console with Ctrl+Alt+F3, log in, and run <code>sudo ./tweaks.sh -g -r</code>.</p>
+<p><strong><code>./install.sh</code> or <code>./tweaks.sh</code> says a flag is unknown.</strong> Use only the flags in the <a href="#installer-flag-reference">reference</a> below. In particular, Firefox is <code>-f</code> (lowercase). <code>-F</code> is Flatpak.</p>
+<p><strong>Colour flags fail.</strong> Official values for <code>./install.sh -c</code> are <code>dark</code> and <code>light</code> in lowercase, not <code>Dark</code>.</p>
+<p><strong>Ulauncher's shortcut does nothing.</strong> Ctrl+Space can clash with some input tools. Super+Space often clashes with "Switch to next input source". Change the conflicting shortcut in Settings, then set Ulauncher's hotkey again.</p>
+<p><strong>Cursors changed in some apps but not others.</strong> Log out and log back in. A few apps cache the pointer until they restart.</p>
+<p><strong>I ran <code>./install.sh</code> with sudo and Tweaks cannot see the theme.</strong> Remove the root copy and install it again as your normal user:</p>
+<pre><code class="language-bash">cd &quot;$HOME/src/WhiteSur-gtk-theme&quot;
+sudo ./install.sh -r
+./install.sh -c dark -c light
+</code></pre>
+<hr />
+<h2 id="installer-flag-reference">Installer flag reference</h2>
+<p>Checked against the upstream WhiteSur GTK theme README and <code>install.sh</code> / <code>tweaks.sh</code> help. Use only these.</p>
+<h3 id="installsh-gtk-shell-and-cinnamon-themes"><code>./install.sh</code> (GTK, shell, and Cinnamon themes)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c dark</code>, <code>-c light</code></td>
+<td>Colour variants. Repeatable. Official values are lowercase. Default is both.</td>
+</tr>
+<tr>
+<td><code>-t default</code> (or <code>blue</code>, <code>purple</code>, <code>pink</code>, <code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>grey</code>, <code>all</code>)</td>
+<td>Accent colour. Repeatable.</td>
+</tr>
+<tr>
+<td><code>-l</code></td>
+<td>Install into <code>~/.config/gtk-4.0</code> for libadwaita. Default is dark. Do not use with <code>sudo</code>.</td>
+</tr>
+<tr>
+<td><code>-N stable\|normal\|mojave\|glassy\|right</code></td>
+<td>Nautilus / Files sidebar style.</td>
+</tr>
+<tr>
+<td><code>-o normal\|solid</code></td>
+<td>Opacity variants. Repeatable. Default is both, which is why <code>WhiteSur-Dark-solid</code> exists after a normal install.</td>
+</tr>
+<tr>
+<td><code>-m</code></td>
+<td>Monterey-style variant.</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td>Remove the installed WhiteSur GTK themes.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tweakssh"><code>./tweaks.sh</code></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-g</code></td>
+<td>Install the GDM / login theme. Requires <code>sudo</code>. Add <code>-b PATH</code>, <code>-nd</code> (no darken), <code>-nb</code> (no blur).</td>
+</tr>
+<tr>
+<td><code>-g -r</code></td>
+<td>Restore the original GDM theme. Requires <code>sudo</code>.</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td>Install the <strong>Firefox</strong> theme. Optional values include <code>monterey</code>.</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td>Edit / connect the Firefox theme to your current profiles.</td>
+</tr>
+<tr>
+<td><code>-f -r</code></td>
+<td>Remove the Firefox theme.</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>Fix the Dash to Dock theme. No <code>sudo</code>.</td>
+</tr>
+<tr>
+<td><code>-F</code></td>
+<td>Connect WhiteSur to <strong>Flatpak</strong> apps. This is not Firefox.</td>
+</tr>
+<tr>
+<td><code>-o</code>, <code>-c</code>, <code>-t</code> under <code>-F</code></td>
+<td>Flatpak-only opacity, colour, and accent options. Colour values for Flatpak are documented as <code>Light</code> and <code>Dark</code>.</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td>Revert, when combined with <code>-g</code>, <code>-f</code>, or <code>-F</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>WhiteSur icon and cursor installers are simpler: <code>./install.sh</code> to install, and for icons <code>./install.sh -r</code> to remove.</p>
+<hr />
+<h2 id="what-to-do-next">What to do next</h2>
+<ol>
+<li>Take a Timeshift snapshot.</li>
+<li>Install Tweaks and Extension Manager.</li>
+<li>Install WhiteSur GTK, libadwaita, and icons, then apply <code>WhiteSur-Dark</code> and <code>WhiteSur</code> in Tweaks.</li>
+<li>In Extension Manager, install the extensions in Step 7, <strong>disable Ubuntu Dock</strong>, and apply <code>WhiteSur-Dark-solid</code>.</li>
+<li>Paste the Dash to Dock <code>gsettings</code> commands.</li>
+<li>Log out and log back in.</li>
+<li>Add any optional steps you want: cursors, left buttons, Inter, Ulauncher, Firefox, login screen.</li>
+<li>Install the light/dark switch script so Appearance keeps working.</li>
+</ol>
+<p>Once it looks right, you can delete the cloned folders in <code>~/src</code> if you need the disk space. Keep them if you want the switch script to keep updating libadwaita, or if you may need to re-run <code>./tweaks.sh -g</code> after an Ubuntu update.</p>
+        </div>
+      </article>
+    </main>
+  </div>
+  <footer class="page-foot">
+    <p>This page is a self-contained companion to the Markdown guide. Theme flags were checked against the official WhiteSur and Ulauncher documentation. Wallpapers shown are Ubuntu’s stock Fuwafuwa Nanbatto-san by Amaral; the lock screen is the WhiteSur GDM background.</p>
+  </footer>
+  <div id="lightbox" aria-hidden="true" role="dialog" aria-label="Image preview">
+    <button type="button" id="lightbox-close" aria-label="Close image">×</button>
+    <img id="lightbox-img" alt="">
+  </div>
+  <script>
+
+(function () {
+  const pres = document.querySelectorAll(".content pre");
+  pres.forEach((pre) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.setAttribute("aria-label", "Copy code to clipboard");
+    btn.textContent = "Copy";
+    btn.addEventListener("click", async () => {
+      const code = pre.querySelector("code");
+      const text = code ? code.innerText : pre.innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      btn.textContent = "Copied";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = "Copy";
+        btn.classList.remove("copied");
+      }, 1600);
+    });
+    pre.appendChild(btn);
+  });
+
+  const links = Array.from(document.querySelectorAll(".toc a[href^='#']"));
+  const headings = links
+    .map((a) => document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))))
+    .filter(Boolean);
+
+  const setActive = () => {
+    let current = headings[0];
+    const y = window.scrollY + 90;
+    for (const h of headings) {
+      if (h.offsetTop <= y) current = h;
+    }
+    links.forEach((a) => {
+      const match = current && a.getAttribute("href") === "#" + current.id;
+      a.classList.toggle("active", Boolean(match));
+    });
+  };
+  document.addEventListener("scroll", setActive, { passive: true });
+  setActive();
+
+  const box = document.getElementById("lightbox");
+  const boxImg = document.getElementById("lightbox-img");
+  const closeBtn = document.getElementById("lightbox-close");
+  const openBox = (src, alt) => {
+    boxImg.src = src;
+    boxImg.alt = alt || "";
+    box.classList.add("open");
+    box.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    closeBtn.focus();
+  };
+  const closeBox = () => {
+    box.classList.remove("open");
+    box.setAttribute("aria-hidden", "true");
+    boxImg.removeAttribute("src");
+    document.body.style.overflow = "";
+  };
+  document.querySelectorAll("[data-lightbox]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const img = a.querySelector("img");
+      openBox(a.getAttribute("href"), img ? img.alt : "");
+    });
+  });
+  box.addEventListener("click", (e) => {
+    if (e.target === box || e.target === closeBtn) closeBox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && box.classList.contains("open")) closeBox();
+  });
+})();
+
+  </script>
+</body>
+</html>
