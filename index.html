@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Make Ubuntu look like macOS</title>
   <meta name="description" content="A beginner-friendly guide to giving Ubuntu 24.04 LTS a macOS-style desktop with WhiteSur themes, icons, a dock, and optional extras.">
   <meta name="color-scheme" content="light dark">
@@ -60,7 +60,7 @@
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); }
 html, body { margin: 0; padding: 0; }
 body {
   font-family: var(--font);
@@ -71,6 +71,21 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+.layout, .layout > *, main, article, .content, .hero, .gallery, .table-wrap, .project-grid, .project-card, .card-top {
+  min-width: 0;
+}
+img, video, svg { max-width: 100%; height: auto; }
+.content pre, .table-wrap {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.content a, .content code, .content td, .content th, .project-card, .page-foot a {
+  overflow-wrap: anywhere;
+}
+.content h2, .content h3, .hero h1 {
+  scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px));
+}
+.toc-toggle, .toc-backdrop { display: none; }
 .skip {
   position: absolute;
   left: -999px;
@@ -96,11 +111,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   background: var(--topbar);
   border-bottom: 1px solid var(--border);
-  height: 52px;
+  height: calc(52px + env(safe-area-inset-top, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: env(safe-area-inset-top, 0px) calc(24px + env(safe-area-inset-right, 0px)) 0 calc(24px + env(safe-area-inset-left, 0px));
 }
 .topbar-brand {
   display: flex;
@@ -135,13 +150,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   gap: 40px;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 28px 24px 80px;
+  padding: 28px calc(24px + env(safe-area-inset-right, 0px)) 80px calc(24px + env(safe-area-inset-left, 0px));
   align-items: start;
 }
 .toc-wrap {
   position: sticky;
-  top: 68px;
-  max-height: calc(100vh - 88px);
+  top: calc(68px + env(safe-area-inset-top, 0px));
+  max-height: calc(100vh - 88px - env(safe-area-inset-top, 0px));
   overflow: auto;
   padding-right: 8px;
 }
@@ -196,7 +211,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   border-radius: 6px;
 }
 .toc .sub a:hover { color: var(--text); text-decoration: none; }
-.toc-mobile { display: none; }
 article { min-width: 0; }
 .hero {
   background: var(--surface);
@@ -380,7 +394,7 @@ article { min-width: 0; }
 footer.page-foot {
   max-width: 1180px;
   margin: 32px auto 0;
-  padding: 32px 24px 72px;
+  padding: 32px calc(24px + env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
   color: var(--muted);
   font-size: 13px;
   border-top: 1px solid var(--border);
@@ -497,46 +511,118 @@ footer.page-foot {
   font-size: 22px;
   cursor: pointer;
 }
-@media (max-width: 960px) {
+@media (max-width: 1279px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .copy-btn {
+    opacity: 1;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+    top: 6px;
+    right: 6px;
+  }
+  .content pre { padding-top: 56px; }
+  .content pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+@media (max-width: 1024px) {
   .layout {
-    grid-template-columns: 1fr;
-    padding: 16px 16px 64px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px calc(16px + env(safe-area-inset-right, 0px)) 64px calc(16px + env(safe-area-inset-left, 0px));
     gap: 16px;
   }
-  .toc-wrap { display: none; }
-  .toc-mobile {
-    display: block;
-    position: sticky;
-    top: 52px;
-    z-index: 20;
-    background: var(--topbar);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 8px;
+  .topbar {
+    padding: env(safe-area-inset-top, 0px) calc(12px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
   }
-  .toc-mobile summary {
-    list-style: none;
-    cursor: pointer;
-    padding: 12px 14px;
-    font-weight: 650;
-    font-size: 14px;
-  }
-  .toc-mobile summary::-webkit-details-marker { display: none; }
-  .toc-mobile .toc { padding: 0 10px 12px; max-height: 50vh; overflow: auto; }
-  .hero { padding: 28px 20px; border-radius: 18px; }
-  .gallery { grid-template-columns: 1fr; }
-  .topbar { padding: 0 16px; }
   .topbar-meta { display: none; }
-  footer.page-foot { padding: 28px 16px 56px; }
-  .project-grid { grid-template-columns: 1fr; }
+  .toc-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0 -6px 0 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .toc-toggle-bars {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 18px;
+  }
+  .toc-toggle-bars i {
+    display: block;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+  }
+  .toc-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 35;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  body.toc-open .toc-backdrop { display: block; }
+  .toc-wrap {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(22rem, 86vw);
+    max-height: none;
+    z-index: 40;
+    background: var(--surface);
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    box-shadow: var(--shadow);
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    visibility: hidden;
+    align-self: auto;
+  }
+  body.toc-open .toc-wrap {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .hero { padding: 28px 20px; border-radius: 18px; }
+  footer.page-foot {
+    padding: 28px calc(16px + env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  }
+}
+@media (max-width: 767px) {
+  body { font-size: 16px; line-height: 1.65; }
+  .hero { padding: 24px 18px; }
+  .hero h1 { font-size: 1.85rem; }
+  .hero .lead { font-size: 1.05rem; }
+  .content h2 { font-size: 1.45rem; }
+  .content h3 { font-size: 1.15rem; }
+  .gallery, .project-grid { grid-template-columns: minmax(0, 1fr); }
+  .content th, .content td { padding: 8px 10px; }
+  .content table { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .copy-btn { transition: none; }
   .project-card { transition: none; }
   .project-card:hover, .project-card:focus-visible { transform: none; }
+  .toc-wrap { transition: none; }
 }
 
   </style>
@@ -549,9 +635,13 @@ footer.page-foot {
       <span>Ubuntu as macOS</span>
     </a>
     <span class="topbar-meta">Ubuntu 24.04 LTS · GNOME 46</span>
+    <button type="button" class="toc-toggle" aria-controls="toc-drawer" aria-expanded="false" aria-label="Open table of contents">
+      <span class="toc-toggle-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
   </header>
+  <button type="button" class="toc-backdrop" tabindex="-1" aria-label="Close table of contents"></button>
   <div class="layout" id="top">
-    <aside class="toc-wrap">
+    <aside class="toc-wrap" id="toc-drawer">
       <p class="toc-label">On this page</p>
 <nav aria-label="Table of contents"><ul class="toc">
 <li>
@@ -658,113 +748,6 @@ footer.page-foot {
 </ul></nav>
     </aside>
     <main id="main">
-      <details class="toc-mobile">
-        <summary>On this page</summary>
-        <p class="toc-label">On this page</p>
-<nav aria-label="Table of contents"><ul class="toc">
-<li>
-<a href="#screenshots-wallpapers">Screenshots / Wallpapers</a>
-</li>
-<li>
-<a href="#what-youll-get">What you&#x27;ll get</a>
-</li>
-<li>
-<a href="#prerequisites">Prerequisites</a>
-<ul class="sub">
-<li><a href="#1-take-a-backup-or-a-timeshift-snapshot">1. Take a backup or a Timeshift snapshot</a></li>
-<li><a href="#2-update-ubuntu-and-install-build-tools">2. Update Ubuntu and install build tools</a></li>
-<li><a href="#3-know-your-way-around-a-few-terms">3. Know your way around a few terms</a></li>
-</ul>
-</li>
-<li>
-<a href="#tools-to-download">Tools to download</a>
-</li>
-<li>
-<a href="#step-1-install-gnome-tweaks-and-extension-manager">Step 1. Install GNOME Tweaks and Extension Manager</a>
-</li>
-<li>
-<a href="#step-2-install-the-whitesur-gtk-and-shell-theme">Step 2. Install the WhiteSur GTK and shell theme</a>
-<ul class="sub">
-<li><a href="#apply-the-gtk-theme">Apply the GTK theme</a></li>
-</ul>
-</li>
-<li>
-<a href="#step-3-theme-libadwaita-gtk-4-apps">Step 3. Theme libadwaita (GTK 4) apps</a>
-</li>
-<li>
-<a href="#step-4-install-whitesur-icons">Step 4. Install WhiteSur icons</a>
-</li>
-<li>
-<a href="#step-5-install-macos-style-cursors-optional">Step 5. Install macOS-style cursors Optional</a>
-</li>
-<li>
-<a href="#step-6-theme-the-login-screen-optional">Step 6. Theme the login screen Optional</a>
-</li>
-<li>
-<a href="#step-7-install-and-configure-extensions">Step 7. Install and configure extensions</a>
-<ul class="sub">
-<li><a href="#apply-the-shell-theme">Apply the shell theme</a></li>
-<li><a href="#configure-dash-to-dock-macos-like">Configure Dash to Dock (macOS-like)</a></li>
-</ul>
-</li>
-<li>
-<a href="#step-8-blur-my-shell-and-burn-my-windows-tips">Step 8. Blur my Shell and Burn My Windows tips</a>
-</li>
-<li>
-<a href="#step-9-move-window-buttons-to-the-left-optional">Step 9. Move window buttons to the left Optional</a>
-</li>
-<li>
-<a href="#step-10-install-a-macos-like-font-optional">Step 10. Install a macOS-like font Optional</a>
-<ul class="sub">
-<li><a href="#inter-recommended-free">Inter (recommended, free)</a></li>
-<li><a href="#sf-pro-apple-licensed-not-installed-here">SF Pro (Apple-licensed, not installed here)</a></li>
-</ul>
-</li>
-<li>
-<a href="#step-11-install-ulauncher-as-a-spotlight-search-optional">Step 11. Install Ulauncher as a Spotlight search Optional</a>
-</li>
-<li>
-<a href="#step-12-theme-firefox-optional">Step 12. Theme Firefox Optional</a>
-</li>
-<li>
-<a href="#auto-light-and-dark-mode">Auto light and dark mode</a>
-<ul class="sub">
-<li><a href="#1-save-the-script-and-make-it-executable">1. Save the script and make it executable</a></li>
-<li><a href="#2-start-it-automatically-when-you-log-in">2. Start it automatically when you log in</a></li>
-</ul>
-</li>
-<li>
-<a href="#optional-desktop-widgets">Optional desktop widgets</a>
-</li>
-<li>
-<a href="#all-in-one-install-script">All-in-one install script</a>
-</li>
-<li>
-<a href="#how-to-revert-or-uninstall">How to revert or uninstall</a>
-<ul class="sub">
-<li><a href="#reset-appearance-settings">Reset appearance settings</a></li>
-<li><a href="#remove-the-whitesur-gtk-theme">Remove the WhiteSur GTK theme</a></li>
-<li><a href="#restore-the-original-login-screen">Restore the original login screen</a></li>
-<li><a href="#remove-the-firefox-theme-and-the-flatpak-hook">Remove the Firefox theme and the Flatpak hook</a></li>
-<li><a href="#remove-icons-and-cursors">Remove icons and cursors</a></li>
-<li><a href="#remove-the-switch-script-and-ulauncher">Remove the switch script and Ulauncher</a></li>
-</ul>
-</li>
-<li>
-<a href="#troubleshooting">Troubleshooting</a>
-</li>
-<li>
-<a href="#installer-flag-reference">Installer flag reference</a>
-<ul class="sub">
-<li><a href="#installsh-gtk-shell-and-cinnamon-themes">./install.sh (GTK, shell, and Cinnamon themes)</a></li>
-<li><a href="#tweakssh">./tweaks.sh</a></li>
-</ul>
-</li>
-<li>
-<a href="#what-to-do-next">What to do next</a>
-</li>
-</ul></nav>
-      </details>
       <article>
         <header class="hero">
           <p class="hero-kicker">A practical desktop guide</p>
@@ -1795,7 +1778,7 @@ sudo ./install.sh -r
     box.classList.remove("open");
     box.setAttribute("aria-hidden", "true");
     boxImg.removeAttribute("src");
-    document.body.style.overflow = "";
+    if (!document.body.classList.contains("toc-open")) document.body.style.overflow = "";
   };
   document.querySelectorAll("[data-lightbox]").forEach((a) => {
     a.addEventListener("click", (e) => {
@@ -1810,6 +1793,58 @@ sudo ./install.sh -r
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && box.classList.contains("open")) closeBox();
   });
+
+  const tocBtn = document.querySelector(".toc-toggle");
+  const tocDrawer = document.getElementById("toc-drawer");
+  const tocBackdrop = document.querySelector(".toc-backdrop");
+  const closeToc = () => {
+    document.body.classList.remove("toc-open");
+    if (tocBtn) {
+      tocBtn.setAttribute("aria-expanded", "false");
+      tocBtn.setAttribute("aria-label", "Open table of contents");
+    }
+    if (tocDrawer) tocDrawer.setAttribute("aria-hidden", "true");
+    if (!box.classList.contains("open")) document.body.style.overflow = "";
+  };
+  const openToc = () => {
+    document.body.classList.add("toc-open");
+    if (tocBtn) {
+      tocBtn.setAttribute("aria-expanded", "true");
+      tocBtn.setAttribute("aria-label", "Close table of contents");
+    }
+    if (tocDrawer) tocDrawer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  };
+  if (tocBtn && tocDrawer) {
+    tocDrawer.setAttribute("aria-hidden", "true");
+    tocBtn.addEventListener("click", () => {
+      if (document.body.classList.contains("toc-open")) closeToc();
+      else openToc();
+    });
+    if (tocBackdrop) tocBackdrop.addEventListener("click", closeToc);
+    tocDrawer.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        const href = a.getAttribute("href") || "";
+        if (href.charAt(0) === "#") e.preventDefault();
+        closeToc();
+        if (href.charAt(0) !== "#") return;
+        const target = document.getElementById(decodeURIComponent(href.slice(1)));
+        if (!target) return;
+        window.setTimeout(() => {
+          const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 72;
+          const y = window.scrollY + target.getBoundingClientRect().top - margin;
+          window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+          history.replaceState(null, "", href);
+        }, 50);
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+    window.addEventListener("resize", () => {
+      if (window.matchMedia("(min-width: 1025px)").matches) closeToc();
+    });
+  }
 })();
 
   </script>
